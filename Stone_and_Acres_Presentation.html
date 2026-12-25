@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stone &amp; Acres Plot Developers — Client Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #1c1917;
+      color: #1c1917;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    h1, h2, h3, .display { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+
+    .controls {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(28, 25, 23, 0.92);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 13px;
+    }
+    .controls button {
+      background: #b45309;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .controls button.sec {
+      background: rgba(255,255,255,0.14);
+    }
+    .controls button:hover { opacity: 0.9; }
+
+    .deck {
+      width: 100%;
+      max-width: 1120px;
+      aspect-ratio: 16 / 9;
+      position: relative;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: #f7f4ee;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      padding: 38px 48px 48px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.45);
+      border-top: 7px solid #b45309;
+      flex-direction: column;
+    }
+    .slide.active { display: flex; }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #b45309;
+      text-transform: uppercase;
+    }
+    .slide h1 { font-size: 46px; line-height: 1.08; font-weight: 800; color: #1c1917; margin-top: 14px; }
+    .slide h2 { font-size: 30px; font-weight: 800; color: #1c1917; margin-top: 6px; }
+    .subtitle { font-size: 14.5px; color: #57534e; margin-top: 6px; }
+    .content { flex: 1; display: flex; flex-direction: column; justify-content: center; margin-top: 20px; }
+
+    .footer {
+      position: absolute;
+      bottom: 16px;
+      left: 48px;
+      right: 48px;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #e7e0d3;
+      padding-top: 8px;
+      font-size: 11px;
+      color: #78716c;
+    }
+    .footer strong { color: #b45309; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e7e0d3;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(28,25,23,0.04);
+    }
+    .card.sand { background: #f2ece1; border-color: #d6c7ae; }
+    .card.highlight { border: 2px solid #b45309; background: #fffdf9; }
+    .card h3 { font-size: 17px; font-weight: 800; color: #1c1917; margin-bottom: 8px; }
+    .card p, .card li { font-size: 13px; line-height: 1.5; color: #57534e; }
+    .card ul { padding-left: 18px; }
+    .card li { margin-bottom: 6px; }
+
+    .pill {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .pill.solid { background: #b45309; color: #fff; }
+    .price { font-size: 28px; font-weight: 800; color: #b45309; margin: 4px 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 12.5px; }
+    th, td { padding: 10px 12px; border: 1px solid #e7e0d3; text-align: center; }
+    th { background: #44403c; color: #fff; font-weight: 700; }
+    th:first-child, td:first-child { text-align: left; font-weight: 700; }
+    th:nth-child(2) { background: #b45309; }
+    td:nth-child(2) { background: #fef9ee; color: #92400e; font-weight: 700; }
+
+    .banner {
+      background: #b45309;
+      color: #fff;
+      border-radius: 14px;
+      padding: 20px 28px;
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    /* Mini Map on Cover */
+    .mini-map { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .mp { padding: 12px 6px; border-radius: 8px; text-align: center; font-size: 11px; font-weight: 800; border: 2px solid; }
+    .mp.open { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+    .mp.held { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+    .mp.sold { background: #fff1f2; border-color: #f43f5e; color: #9f1239; }
+    .mp.mine { background: #eff6ff; border-color: #2563eb; color: #1e40af; }
+    .road { grid-column: 1 / -1; background: #475569; color: #fff; font-size: 10px; font-weight: 700; padding: 5px; border-radius: 4px; text-align: center; letter-spacing: 0.1em; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .controls { display: none !important; }
+      .deck { max-width: none; aspect-ratio: auto; }
+      .slide {
+        display: flex !important;
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+      @page { size: landscape; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active" style="padding: 0; flex-direction: row;">
+      <div style="flex: 1.5; padding: 52px 48px; display: flex; flex-direction: column; justify-content: center;">
+        <span class="pill" style="width: fit-content; border: 1px solid #b45309;">DTCP / CMDA &amp; TNRERA READY PLATFORM</span>
+        <h1>Stone &amp; Acres<br/>Plot Developers</h1>
+        <p style="font-size: 20px; font-weight: 700; color: #b45309; margin-top: 14px;">Live Interactive Plot Booking &amp; Inventory Platform</p>
+        <p style="font-size: 14.5px; color: #57534e; margin-top: 14px; line-height: 1.6; max-width: 540px;">
+          Empower buyers and sales teams to explore real AutoCAD layouts live, lock plots atomically with zero double-bookings, and confirm deals with instant WhatsApp &amp; PDF receipts.
+        </p>
+        <p style="margin-top: auto; font-size: 12px; font-weight: 700; color: #78716c;">Prepared for Stone &amp; Acres Plot Developers • Chennai, Tamil Nadu</p>
+      </div>
+      <div style="flex: 1; background: #f2ece1; padding: 40px 32px; display: flex; align-items: center;">
+        <div class="card" style="width: 100%;">
+          <div class="eyebrow">Live Masterplan Preview</div>
+          <div class="mini-map">
+            <div class="mp open">#1<br/>1200 sft</div>
+            <div class="mp held">#2<br/>HELD 4:52</div>
+            <div class="mp sold">#3<br/>BOOKED</div>
+            <div class="road">40 FT MAIN AVENUE ROAD</div>
+            <div class="mp mine">#4 ✓<br/>YOUR LOCK</div>
+            <div class="mp open">#5<br/>1200 sft</div>
+            <div class="mp open">#6 ★<br/>CORNER</div>
+          </div>
+          <div class="grid-3" style="margin-top: 18px; text-align: center;">
+            <div><div class="display" style="font-size: 20px; color: #b45309;">0%</div><div style="font-size: 10px; color: #57534e;">Double Bookings</div></div>
+            <div><div class="display" style="font-size: 20px; color: #b45309;">5 Min</div><div style="font-size: 10px; color: #57534e;">Atomic Lock</div></div>
+            <div><div class="display" style="font-size: 20px; color: #b45309;">10 Sec</div><div style="font-size: 10px; color: #57534e;">DXF Import</div></div>
+          </div>
+          <div style="margin-top: 16px; background: #b45309; color: #fff; text-align: center; padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 700;">
+            100% Owned • Zero SaaS Lock-In
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM -->
+    <section class="slide">
+      <div class="eyebrow">Stone &amp; Acres Plot Developers • Chennai</div>
+      <h2>The Challenge in Plot Sales Today</h2>
+      <p class="subtitle">Traditional PDFs, WhatsApp screenshots, and Excel sheets break down during high-demand weekend launches.</p>
+      <div class="content grid-2">
+        <div class="card"><span class="pill">01</span><h3>Double-Booking Chaos</h3><p>Multiple sales reps and buyers try to reserve the same corner or East-facing plot simultaneously on launch days — causing disputes and lost trust.</p></div>
+        <div class="card"><span class="pill">02</span><h3>Outdated Static PDFs</h3><p>Buyers receive stale layout PDFs on WhatsApp. They call asking about Plot #14, only to learn it was sold two days ago.</p></div>
+        <div class="card"><span class="pill">03</span><h3>Slow CAD-to-Web Turnaround</h3><p>Commercial SaaS vendors charge hefty setup fees and take 3–5 days to digitize every new AutoCAD layout before sales can begin.</p></div>
+        <div class="card"><span class="pill">04</span><h3>Manual Rate &amp; Receipt Errors</h3><p>Updating rates per sq.ft across 70+ plots in Excel, converting sq.ft to Cents/sq.yd, and preparing booking receipts manually wastes hours.</p></div>
+      </div>
+      <div class="footer"><span>Live Plot Booking Platform | Client Presentation</span><strong>2 / 11</strong></div>
+    </section>
+
+    <!-- SLIDE 3: SOLUTION -->
+    <section class="slide">
+      <div class="eyebrow">Stone &amp; Acres Plot Developers • Chennai</div>
+      <h2>The Solution: Live Interactive Layout Portal</h2>
+      <p class="subtitle">A branded, mobile-ready digital salesroom for Stone &amp; Acres Plot Developers.</p>
+      <div class="content grid-3">
+        <div class="card" style="border-top: 4px solid #b45309;">
+          <div class="eyebrow">Multi-Layout Portal</div>
+          <h3 style="margin-top: 8px;">All Projects in One Place</h3>
+          <ul>
+            <li>Showcase every layout with DTCP / CMDA &amp; TNRERA badges</li>
+            <li>Live available, held, and booked counters per project</li>
+            <li>Search by project name, locality, city, or RERA ID</li>
+            <li>Archive sold-out projects cleanly without losing history</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top: 4px solid #b45309;">
+          <div class="eyebrow">Interactive Masterplan</div>
+          <h3 style="margin-top: 8px;">Zoom, Pan &amp; Filter Live</h3>
+          <ul>
+            <li>Crisp SVG site map with roads, parks, clubhouse &amp; compass</li>
+            <li>Switch seamlessly between Map View &amp; Plot Grid View</li>
+            <li>Instant area toggle: sq.ft, Cents, and sq.yd</li>
+            <li>Exact 8-direction Vaastu facing &amp; Corner plot filters</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top: 4px solid #b45309;">
+          <div class="eyebrow">Instant Confirmation</div>
+          <h3 style="margin-top: 8px;">WhatsApp &amp; PDF Receipts</h3>
+          <ul>
+            <li>Unique Booking Ref (BP-YYYY-XXXXXX) auto-generated</li>
+            <li>1-click Share on WhatsApp with full plot breakdown</li>
+            <li>Print-ready PDF confirmation receipt for buyer &amp; office</li>
+            <li>Combined receipts for multi-plot joint purchases</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>Live Plot Booking Platform | Client Presentation</span><strong>3 / 11</strong></div>
+    </section>
+
+    <!-- SLIDE 4: ATOMIC LOCKING -->
+    <section class="slide">
+      <div class="eyebrow">Stone &amp; Acres Plot Developers • Chennai</div>
+      <h2>Zero Double-Booking Concurrency Engine</h2>
+      <p class="subtitle">Database-level atomic row locking guarantees that even simultaneous clicks can never double-book a plot.</p>
+      <div class="content">
+        <div class="grid-4">
+          <div class="card"><span class="pill" style="background:#ecfdf5;color:#059669;">STEP 1</span><h3>Buyer Clicks Hold</h3><p>Buyer or sales rep selects 1+ green Available plots and clicks "Lock &amp; Hold for 5 Minutes".</p></div>
+          <div class="card"><span class="pill" style="background:#eff6ff;color:#2563eb;">STEP 2</span><h3>Postgres FOR UPDATE</h3><p>Supabase Postgres locks the exact plot row(s) in deterministic order — serializing simultaneous requests.</p></div>
+          <div class="card"><span class="pill" style="background:#fffbeb;color:#d97706;">STEP 3</span><h3>Live Realtime Sync</h3><p>All other browsers immediately see the plot turn Amber with a live 04:59 countdown and block selection.</p></div>
+          <div class="card"><span class="pill" style="background:#fff1f2;color:#e11d48;">STEP 4</span><h3>Confirmed &amp; Locked</h3><p>Booking confirms atomically. A DB partial unique index makes duplicate bookings physically impossible.</p></div>
+        </div>
+        <div class="card sand" style="margin-top: 18px; border-color: #b45309;">
+          <div class="eyebrow">Auto-Expiry &amp; Deadlock Protection</div>
+          <p style="margin-top: 6px; color: #1c1917;">If a buyer abandons checkout, expired holds automatically reopen after 5 minutes. Multi-plot batch locks acquire rows in sorted ID order so overlapping selections never deadlock.</p>
+        </div>
+      </div>
+      <div class="footer"><span>Live Plot Booking Platform | Client Presentation</span><strong>4 / 11</strong></div>
+    </section>
+
+    <!-- SLIDE 5: DXF IMPORT -->
+    <section class="slide">
+      <div class="eyebrow">Stone &amp; Acres Plot Developers • Chennai</div>
+      <h2>Self-Service AutoCAD .DXF Import Studio</h2>
+      <p class="subtitle">Turn any surveyor’s CAD drawing into a live, clickable booking map in 10 seconds — no external agency needed.</p>
+      <div class="content grid-2">
+        <div class="card">
+          <div class="eyebrow">How It Works Inside Promoter Admin</div>
+          <ul style="margin-top: 12px;">
+            <li><strong>1. Upload Surveyor .DXF:</strong> Directly upload AutoCAD / ZWCAD / BricsCAD / QGIS .dxf files in the browser.</li>
+            <li><strong>2. Automatic Polygon Detection:</strong> Closed polylines on the PLOTS layer — including chamfered corner plots — become clickable polygons automatically.</li>
+            <li><strong>3. Real Area &amp; Label Matching:</strong> Computes exact sq.ft area (Feet/Meters/Inches) and matches plot number text labels (e.g., SA-1 to SA-74).</li>
+            <li><strong>4. Publish Live Instantly:</strong> Preview the CAD blueprint, set your Chennai rate per sq.ft, and publish straight to Supabase.</li>
+          </ul>
+        </div>
+        <div class="card sand" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="eyebrow">Time &amp; Cost Impact</div>
+          <div class="card"><h3 style="color:#e11d48;">Traditional SaaS Vendors</h3><ul><li>Email CAD drawing to vendor support</li><li>Wait 3–5 business days per layout</li><li>Pay ₹15,000–₹40,000 per layout setup fee</li></ul></div>
+          <div class="card" style="border: 2px solid #059669;"><h3 style="color:#059669;">Stone &amp; Acres Platform</h3><ul><li>100% self-service in-browser DXF import</li><li>70+ plots detected &amp; live in under 10 seconds</li><li>₹0 per-layout digitization fees — unlimited projects</li></ul></div>
+        </div>
+      </div>
+      <div class="footer"><span>Live Plot Booking Platform | Client Presentation</span><strong>5 / 11</strong></div>
+    </section>
+
+    <!-- SLIDE 6: ADMIN COMMAND CENTER -->
+    <section class="slide">
+      <div class="eyebrow">Stone &amp; Acres Plot Developers • Chennai</div>
+      <h2>Promoter Admin &amp; Sales Team Command Center</h2>
+      <p class="subtitle">Designed around real Chennai plot-promoter workflows — fast, flexible, and spreadsheet-free.</p>
+      <div class="content grid-2">
+        <div class="card"><span class="pill">JOINT PARCELS</span><h3>Toggle Multi-Plot Booking</h3><p>Sales admins can toggle-select multiple adjacent plots on behalf of a buyer, lock all of them atomically for 5 minutes, and issue one combined booking receipt.</p></div>
+        <div class="card"><span class="pill">LIVE REVISIONS</span><h3>Inline Plot Price &amp; Details Editor</h3><p>Edit individual plot area, dimensions, facing, corner flag, road width, and ₹/sq.ft rate directly in the inventory table with auto-calculated total prices.</p></div>
+        <div class="card"><span class="pill">PRICE HIKES</span><h3>1-Click Bulk Rate Updates</h3><p>Adjust rates across an entire layout (e.g., +₹150/sq.ft on all available plots) while automatically protecting already-booked plots.</p></div>
+        <div class="card"><span class="pill">CLEAN PORTFOLIO</span><h3>Project Archiving &amp; Chennai Defaults</h3><p>Archive completed layouts to the Archived Projects tab (hidden from buyers, restorable anytime). New layouts default to Chennai, Tamil Nadu &amp; DTCP/TNRERA.</p></div>
+      </div>
+      <div class="footer"><span>Live Plot Booking Platform | Client Presentation</span><strong>6 / 11</strong></div>
+    </section>
+
+    <!-- SLIDE 7: INDIAN COMPETITOR COMPARISON -->
+    <section class="slide">
+      <div class="eyebrow">Stone &amp; Acres Plot Developers • Chennai</div>
+      <h2>Competitive Advantage vs. Indian Plot SaaS Apps</h2>
+      <p class="subtitle">Matches core capabilities of paid Indian platforms while delivering 100% ownership and zero recurring SaaS fees.</p>
+      <div class="content">
+        <table>
+          <thead>
+            <tr><th>Capability</th><th>Stone &amp; Acres App</th><th>MapBhoomi</th><th>Plotex / EagleIQ</th><th>Layouts360 / Venture CRM</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Interactive Zoom/Pan Layout Map</td><td>Included</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Self-Service Browser .DXF Import</td><td>Instant (10s)</td><td>Map Studio</td><td>Vendor Setup</td><td>Vendor Setup</td></tr>
+            <tr><td>Atomic Postgres Double-Book Lock</td><td>FOR UPDATE</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Multi-Plot Toggle &amp; Batch Lock</td><td>Deadlock-Free</td><td>Limited</td><td>No</td><td>Limited</td></tr>
+            <tr><td>Inline &amp; Bulk Rate Editor</td><td>Included</td><td>Yes</td><td>Limited</td><td>Yes</td></tr>
+            <tr><td>WhatsApp + Printable PDF Receipt</td><td>Included</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>100% Code &amp; Data Ownership</td><td>Owned (₹0 SaaS)</td><td>Monthly SaaS</td><td>High SaaS Fee</td><td>Per-Seat SaaS</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer"><span>Live Plot Booking Platform | Client Presentation</span><strong>7 / 11</strong></div>
+    </section>
+
+    <!-- SLIDE 8: ARCHITECTURE -->
+    <section class="slide">
+      <div class="eyebrow">Stone &amp; Acres Plot Developers • Chennai</div>
+      <h2>Modern, Scalable Cloud Architecture</h2>
+      <p class="subtitle">Built on proven, enterprise-grade web and database infrastructure hosted in Mumbai (ap-south-1).</p>
+      <div class="content grid-3">
+        <div class="card">
+          <h3>Frontend Web App</h3>
+          <span class="pill">React 19 + TypeScript + Vite</span>
+          <ul>
+            <li>Instant load times &amp; smooth 60fps SVG zoom/pan on mobile &amp; desktop</li>
+            <li>Pure in-browser DXF parser with zero backend CAD cost</li>
+            <li>Print-optimized PDF receipt &amp; native WhatsApp sharing</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Database &amp; Atomic Locking</h3>
+          <span class="pill">Supabase PostgreSQL 17 (Mumbai)</span>
+          <ul>
+            <li>Isolated plbk_* schema tables with Row-Level Security (RLS)</li>
+            <li>Atomic PL/pgSQL RPCs with SELECT ... FOR UPDATE row locks</li>
+            <li>Partial unique index on confirmed bookings for 100% integrity</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Live Multi-User Sync</h3>
+          <span class="pill">Supabase Realtime WebSockets</span>
+          <ul>
+            <li>Sub-second broadcast of holds, bookings &amp; price changes</li>
+            <li>Zero manual refresh across site office &amp; remote buyers</li>
+            <li>Ultra-low hosting cost on Supabase Free / Pro tier</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>Live Plot Booking Platform | Client Presentation</span><strong>8 / 11</strong></div>
+    </section>
+
+    <!-- SLIDE 9: PHASE 2 ROADMAP -->
+    <section class="slide">
+      <div class="eyebrow">Stone &amp; Acres Plot Developers • Chennai</div>
+      <h2>Phase 2 Roadmap: Production &amp; Differentiators</h2>
+      <p class="subtitle">Optional next milestones to turn the platform into a complete Chennai sales powerhouse.</p>
+      <div class="content grid-2">
+        <div class="card" style="border-top: 4px solid #1c1917;">
+          <div class="eyebrow" style="color:#1c1917;">Production Essentials</div>
+          <ul style="margin-top: 12px;">
+            <li><strong>Role-Based Login (Supabase Auth)</strong> — Separate permissions for Super Admin, Sales Executive &amp; Channel Partners</li>
+            <li><strong>Payment Milestone Ledger</strong> — Track Token, Agreement (25%), Loan &amp; Registration payments with balance due</li>
+            <li><strong>Broker / Channel Partner Tracking</strong> — Referral links &amp; automated commission sheets</li>
+            <li><strong>Tamil Nadu All-In Cost Sheet</strong> — Stamp Duty (7%) + Registration (4%) + Bank EMI + Live UPI Token QR</li>
+          </ul>
+        </div>
+        <div class="card sand" style="border-top: 4px solid #b45309;">
+          <div class="eyebrow">Market-First Differentiators</div>
+          <ul style="margin-top: 12px;">
+            <li><strong>CMDA/DTCP FSI &amp; House Fit Simulator</strong> — Visual 2BHK/3BHK house fit &amp; setbacks right on each plot</li>
+            <li><strong>Live Family &amp; NRI Co-Browsing</strong> — Shareable WhatsApp link synced live as sales reps walk buyers through plots</li>
+            <li><strong>Launch-Day Site-Office TV Kiosk Mode</strong> — Full-screen live sold ticker + scan-to-phone QR code</li>
+            <li><strong>Plot Waitlist &amp; 1-Click Atomic Plot Swap</strong> — Capture demand on held/sold plots and handle Vaastu swaps cleanly</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>Live Plot Booking Platform | Client Presentation</span><strong>9 / 11</strong></div>
+    </section>
+
+    <!-- SLIDE 10: PRICING -->
+    <section class="slide">
+      <div class="eyebrow">Stone &amp; Acres Plot Developers • Chennai</div>
+      <h2>Investment &amp; Pricing Options</h2>
+      <p class="subtitle">Transparent one-time ownership pricing — zero recurring per-seat or per-layout SaaS fees.</p>
+      <div class="content">
+        <div class="grid-3">
+          <div class="card">
+            <span class="pill">READY TODAY</span>
+            <h3>Starter Launch</h3>
+            <div class="price">₹75,000</div>
+            <p style="font-size:11px;color:#78716c;margin-bottom:10px;">One-time • Deploy in 3 days</p>
+            <ul>
+              <li>Live Interactive SVG Layout &amp; Grid Portal</li>
+              <li>Self-Service AutoCAD .DXF Import Studio</li>
+              <li>5-Min Atomic Locking &amp; Realtime Sync</li>
+              <li>Multi-Plot Booking &amp; Combined Receipts</li>
+              <li>Inline &amp; Bulk Rate Editor + Archiving</li>
+              <li>Custom Domain Setup + 30 Days Support</li>
+            </ul>
+          </div>
+          <div class="card highlight">
+            <span class="pill solid">RECOMMENDED</span>
+            <h3>Production Pro</h3>
+            <div class="price">₹1,35,000</div>
+            <p style="font-size:11px;color:#78716c;margin-bottom:10px;">One-time • Full Chennai Sales Suite</p>
+            <ul>
+              <li><strong>Everything in Starter Launch, PLUS:</strong></li>
+              <li>Admin, Sales &amp; Broker Login (RBAC)</li>
+              <li>Payment Milestone Ledger (Token to Reg.)</li>
+              <li>Broker Referral Links &amp; Commission Sheet</li>
+              <li>TN Stamp Duty (7%+4%), EMI &amp; Live UPI QR</li>
+              <li>60 Days Priority Support &amp; Training</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="pill">MARKET LEADER</span>
+            <h3>Enterprise Flagship</h3>
+            <div class="price">₹2,25,000</div>
+            <p style="font-size:11px;color:#78716c;margin-bottom:10px;">One-time • Custom Differentiators</p>
+            <ul>
+              <li><strong>Everything in Production Pro, PLUS:</strong></li>
+              <li>CMDA/DTCP FSI &amp; House Fit Simulator</li>
+              <li>Live Family &amp; NRI Co-Browsing Links</li>
+              <li>Site-Office Launch TV Kiosk + QR Mode</li>
+              <li>Plot Waitlist &amp; 1-Click Atomic Plot Swap</li>
+              <li>6 Months Dedicated Support &amp; AMC</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card sand" style="margin-top: 14px; padding: 12px 18px; text-align: center;">
+          <strong style="font-size: 12.5px; color: #92400e;">100% Source Code &amp; Data Ownership • Cloud Hosting (Supabase + Vercel/Cloudflare): ~₹0–₹2,200/month • Optional Annual AMC: ₹18,000/yr</strong>
+        </div>
+      </div>
+      <div class="footer"><span>Live Plot Booking Platform | Client Presentation</span><strong>10 / 11</strong></div>
+    </section>
+
+    <!-- SLIDE 11: NEXT STEPS -->
+    <section class="slide">
+      <div class="eyebrow">Stone &amp; Acres Plot Developers • Chennai</div>
+      <h2>Ready for Live Demo &amp; Launch</h2>
+      <p class="subtitle">The core platform is built, verified on live Supabase Postgres, and ready for Stone &amp; Acres layouts.</p>
+      <div class="content">
+        <div class="grid-3">
+          <div class="card"><span class="pill solid">1</span><h3>Live Walkthrough Today</h3><p>Test multi-tab atomic locking, 74-plot AutoCAD .DXF import, multi-plot toggle booking, and WhatsApp receipts.</p></div>
+          <div class="card"><span class="pill solid">2</span><h3>Onboard Real Layouts</h3><p>Upload Stone &amp; Acres’ approved .DXF drawings, verify plot areas &amp; Chennai pricing rates.</p></div>
+          <div class="card"><span class="pill solid">3</span><h3>Enable Auth &amp; Go Live</h3><p>Activate Supabase Auth for your sales team and deploy to your custom domain (e.g., plots.stoneandacres.in).</p></div>
+        </div>
+        <div class="banner">
+          <h2 style="color:#fff; font-size:24px; margin:0;">Stone &amp; Acres Plot Developers — Let’s Launch Your Next Layout Live!</h2>
+          <p style="color:#fef3c7; font-size:13px; margin-top:6px;">Zero Double Bookings • Instant AutoCAD .DXF Import • Built for Chennai Real Estate</p>
+        </div>
+      </div>
+      <div class="footer"><span>Live Plot Booking Platform | Client Presentation</span><strong>11 / 11</strong></div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <button class="sec" onclick="go(-1)">← Prev</button>
+    <span id="counter">1 / 11</span>
+    <button onclick="go(1)">Next →</button>
+    <button class="sec" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      document.getElementById('counter').textContent = `${idx + 1} / ${slides.length}`;
+    }
+    function go(delta) { show(idx + delta); }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    });
+  </script>
+</body>
+</html>
